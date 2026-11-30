@@ -26,7 +26,7 @@ A record of the problems I solve as I deepen my programming logic.
 ## 3. Sliding Window
 
 - [x] Best Time to Buy and Sell Stock
-- [ ] Longest Substring Without Repeating Characters
+- [x] Longest Substring Without Repeating Characters
 - [ ] Longest Repeating Character Replacement
 - [ ] Permutation in String
 - [ ] Minimum Window Substring
