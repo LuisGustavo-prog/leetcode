@@ -28,7 +28,7 @@ A record of the problems I solve as I deepen my programming logic.
 - [x] Best Time to Buy and Sell Stock
 - [x] Longest Substring Without Repeating Characters
 - [x] Longest Repeating Character Replacement
-- [ ] Permutation in String
+- [x] Permutation in String
 - [ ] Minimum Window Substring
 - [ ] Sliding Window Maximum
 
@@ -84,7 +84,7 @@ A record of the problems I solve as I deepen my programming logic.
 - [ ] Binary Tree Maximum Path Sum
 - [ ] Serialize and Deserialize Binary Tree
 
-## 8. Heap / Priority Queue
+## 8. Heap & Priority Queue
 
 - [ ] Kth Largest Element in a Stream
 - [ ] Last Stone Weight
