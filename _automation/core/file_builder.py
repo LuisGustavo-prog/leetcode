@@ -5,8 +5,8 @@ from __future__ import annotations
 import ast
 from dataclasses import dataclass
 
-from code_parser import Method, StarterCode
-from problem_parser import Problem
+from core.code_parser import Method, StarterCode
+from core.problem_parser import Problem
 
 QUOTES = str.maketrans({"“": '"', "”": '"', "‘": "'", "’": "'"})
 

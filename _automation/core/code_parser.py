@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from errors import AutomationError
+from core.errors import AutomationError
 
 CLASS_RE = re.compile(r"^class\s+(\w+)", re.M)
 DEF_RE = re.compile(r"^[ \t]+def\s+(\w+)\s*\(", re.M)

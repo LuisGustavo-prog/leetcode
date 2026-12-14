@@ -1,6 +1,6 @@
 """Leitura da área de transferência usando só a biblioteca padrão (tkinter)."""
 
-from errors import AutomationError
+from core.errors import AutomationError
 
 
 def read_clipboard() -> str:

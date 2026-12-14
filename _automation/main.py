@@ -6,13 +6,13 @@ sys.dont_write_bytecode = True
 
 from pathlib import Path
 
-from clipboard import ask_clipboard
-from code_parser import parse_starter_code
-from errors import AutomationError
-from file_builder import build_file
-from problem_parser import parse_problem
-from readme_reader import find_exercise, read_exercises
-from writer import open_in_editor, plan_paths, write_exercise
+from system.clipboard import ask_clipboard
+from core.code_parser import parse_starter_code
+from core.errors import AutomationError
+from core.file_builder import build_file
+from core.problem_parser import parse_problem
+from core.readme_reader import find_exercise, read_exercises
+from system.writer import open_in_editor, plan_paths, write_exercise
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIRM_ANSWERS = {"", "s", "sim", "y", "yes"}

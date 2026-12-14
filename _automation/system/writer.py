@@ -6,8 +6,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from errors import AutomationError
-from readme_reader import Exercise
+from core.errors import AutomationError
+from core.readme_reader import Exercise
 
 LINE_ENDING = "\r\n"  # mesmo padrão dos arquivos que já existem no repositório
 INVALID_CHARS = set('<>:"/\\|?*')

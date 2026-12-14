@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from errors import AutomationError
+from core.errors import AutomationError
 
 TITLE_RE = re.compile(r"^(\d+)\.\s+(.+)$")
 INPUT_END_RE = re.compile(r"^(Example\s*\d*\s*:|Constraints:)", re.I)

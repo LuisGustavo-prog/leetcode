@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from difflib import get_close_matches
 from pathlib import Path
 
-from errors import AutomationError
+from core.errors import AutomationError
 
 SECTION_RE = re.compile(r"^##\s+(\d+)\.\s+(.+?)\s*$")
 ITEM_RE = re.compile(r"^-\s+\[[ xX]\]\s+(.+?)\s*$")
