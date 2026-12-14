@@ -1,6 +1,7 @@
 """Leitura da área de transferência usando só a biblioteca padrão (tkinter)."""
 
 from core.errors import AutomationError
+from system.keyboard import wait_for_enter
 
 
 def read_clipboard() -> str:
@@ -29,7 +30,7 @@ def read_clipboard() -> str:
 def ask_clipboard(message: str) -> str:
     """Mostra a instrução, espera o Enter e devolve o texto copiado."""
     print(message)
-    input("Depois de copiar, aperte Enter aqui: ")
+    wait_for_enter("Depois de copiar, aperte Enter aqui: ")
 
     text = read_clipboard()
     if not text.strip():

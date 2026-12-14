@@ -7,6 +7,7 @@ sys.dont_write_bytecode = True
 from pathlib import Path
 
 from system.clipboard import ask_clipboard
+from system.keyboard import confirm
 from core.code_parser import parse_starter_code
 from core.errors import AutomationError
 from core.file_builder import build_file
@@ -15,7 +16,6 @@ from core.readme_reader import find_exercise, read_exercises
 from system.writer import open_in_editor, plan_paths, write_exercise
 
 ROOT = Path(__file__).resolve().parent.parent
-CONFIRM_ANSWERS = {"", "s", "sim", "y", "yes"}
 
 STEP_1 = (
     "Passo 1/2: copie a DESCRIÇÃO do problema no LeetCode, começando pelo "
@@ -27,8 +27,12 @@ STEP_2 = (
 )
 
 
-def run(root, get_text, ask, open_file):
-    """Fluxo completo. Recebe funções de entrada para poder ser testado."""
+def run(root, get_text, ask, confirm_creation, open_file):
+    """Fluxo completo. Recebe funções de entrada para poder ser testado.
+
+    ask: pergunta que exige texto digitado (só o título, quando não for achado).
+    confirm_creation: devolve True para criar o arquivo e False para cancelar.
+    """
     exercises = read_exercises(root / "README.md")
 
     problem = parse_problem(get_text(STEP_1))
@@ -60,8 +64,7 @@ def run(root, get_text, ask, open_file):
 
     relative = file.relative_to(root).as_posix()
     print(f"Vai criar: {relative}")
-    answer = ask("Enter para confirmar, ou n para cancelar: ").strip().lower()
-    if answer not in CONFIRM_ANSWERS:
+    if not confirm_creation("Enter para confirmar, ou n para cancelar: "):
         print("Cancelado, nada foi criado.")
         return None
 
@@ -73,7 +76,7 @@ def run(root, get_text, ask, open_file):
 
 def main() -> int:
     try:
-        run(ROOT, ask_clipboard, input, open_in_editor)
+        run(ROOT, ask_clipboard, input, confirm, open_in_editor)
     except AutomationError as error:
         print(f"\nErro: {error}")
         return 1
