@@ -37,3 +37,5 @@ sol = Solution()
 print(sol.topKFrequent(nums = [1,1,1,2,2,3], k = 2)) # output [1, 2]
 print(sol.topKFrequent(nums = [1], k = 1)) # output [1]
 print(sol.topKFrequent(nums = [4,1,-1,2,-1,2,3], k = 2)) # output [2,-1]
+
+DONE = True

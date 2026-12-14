@@ -44,3 +44,5 @@ class Solution(object):
 sol = Solution()
 print(sol.isPalindrome(s = "A man, a plan, a canal: Panama")) # Output: true
 print(sol.isPalindrome(s = "race a car")) # Output: false
+
+DONE = True

@@ -49,3 +49,5 @@ class Solution(object):
 sol = Solution()
 print(sol.characterReplacement(s = "ABAB", k = 2)) # Output: 4
 print(sol.characterReplacement(s = "AABABBA", k = 1)) # Output: 4
+
+DONE = True

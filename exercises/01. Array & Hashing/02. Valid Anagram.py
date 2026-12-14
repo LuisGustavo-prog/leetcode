@@ -25,3 +25,5 @@ class Solution(object):
 sol = Solution()
 print(sol.isAnagram(s = "anagram", t = "nagaram")) # true
 print(sol.isAnagram(s = "rat", t = "car")) # false
+
+DONE = True

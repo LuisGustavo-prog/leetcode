@@ -69,3 +69,5 @@ class Solution(object):
 sol = Solution()
 print(sol.containsDuplicate( nums = [1,2,3,1])) # output true
 print(sol.containsDuplicate( nums = [1,2,3,4])) # output false
+
+DONE = True

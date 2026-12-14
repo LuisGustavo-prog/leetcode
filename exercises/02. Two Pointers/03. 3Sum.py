@@ -68,3 +68,5 @@ print(sol.threeSum(nums = [-1,0,1,2,-1,-4])) # Output: [[-1,-1,2],[-1,0,1]]
 print(sol.threeSum(nums = [0,1,1])) # Output: []
 print(sol.threeSum(nums= [0,0,0,0])) # Output: [0, 0, 0]
 print(sol.threeSum(nums= [-100,-70,-60,110,120,130,160])) # Output: [[-100,-60,160],[-70,-60,130]]
+
+DONE = True

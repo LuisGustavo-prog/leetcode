@@ -58,3 +58,5 @@ class Solution(object):
 sol = Solution()
 print(sol.groupAnagrams(strs = ["eat","tea","tan","ate","nat","bat"])) # output [["bat"],["nat","tan"],["ate","eat","tea"]]
 print(sol.groupAnagrams(strs = [""])) # output [[""]]
+
+DONE = True

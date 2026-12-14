@@ -45,3 +45,5 @@ sol = Solution()
 print(sol.checkInclusion(s1 = "ab", s2 = "eidbaooo")) # Output: true
 print(sol.checkInclusion(s1 = "ab", s2 = "eidboaoo")) # Output: false
 print(sol.checkInclusion(s1 = "adc", s2 = "dcda")) # Output: true
+
+DONE = True

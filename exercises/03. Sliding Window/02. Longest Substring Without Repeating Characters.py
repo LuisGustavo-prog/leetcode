@@ -41,3 +41,5 @@ sol = Solution()
 print(sol.lengthOfLongestSubstring(s = "abcabcbb")) # Output: 3
 print(sol.lengthOfLongestSubstring(s = "bbbbb")) # Output: 1
 print(sol.lengthOfLongestSubstring(s = "pwwkew")) # Output: 3
+
+DONE = True

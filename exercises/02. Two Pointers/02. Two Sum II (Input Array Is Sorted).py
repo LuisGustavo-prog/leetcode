@@ -49,3 +49,5 @@ class Solution(object):
 sol = Solution()
 print(sol.twoSum(numbers = [2,7,11,15], target = 9)) # Output [1,2]
 print(sol.twoSum(numbers = [2,3,4], target = 6)) # Output: [1,3]
+
+DONE = True
