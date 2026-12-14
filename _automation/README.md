@@ -1,6 +1,6 @@
 # _automation
 
-A Python tool that creates the file for a LeetCode exercise, already in the repository's standard format. Instead of building everything by hand, you copy the problem statement and the starter code from LeetCode, and the script generates the numbered file in the right folder, with the statement as comments and the examples ready to run.
+A Python tool that creates the file for a LeetCode exercise, already in the repository's standard format. Instead of building everything by hand, you copy the problem statement and the starter code from LeetCode, and the script generates the numbered file in the right folder, with the statement as comments and the examples ready to run. It also keeps the progress checkboxes of the root `README.md` in sync with the exercises you finished.
 
 The script only uses the Python standard library, so there is nothing to install.
 
@@ -23,6 +23,8 @@ The flow has two steps:
 1. **Step 1/2:** on LeetCode, copy the **problem description**, starting with the title (e.g. `567. Permutation in String`), then press Enter in the terminal.
 2. **Step 2/2:** click the LeetCode code editor, press `Ctrl+A` and `Ctrl+C` to copy the **starter code**, then press Enter in the terminal.
 
+Before step 1, `start.bat` also runs the [sync](#marking-exercises-as-done). If an exercise was marked as done and the README is not up to date yet, it shows the pending changes and asks for confirmation. When there is nothing to update, it stays silent and goes straight to step 1.
+
 The script shows a summary (problem, method, number of examples and the file path) and asks for confirmation. Press Enter to create the file or `n` to cancel. Once created, the file opens in VS Code.
 
 At these prompts the tool only waits for a single key (Enter, or `n` on the confirmation). Anything typed or pasted in the terminal is ignored, so there is no need to paste anything: the text is always read from the clipboard.
@@ -37,7 +39,7 @@ exercises/
     └── 01. Valid Palindrome.py
 ```
 
-The folder name is the `EXERCISES_DIR` constant at the top of `main.py`.
+The folder name is the `EXERCISES_DIR` constant in `settings.py`.
 
 File content (example with 567. Permutation in String):
 
@@ -59,13 +61,37 @@ class Solution(object):
 
 sol = Solution()
 print(sol.checkInclusion(s1 = "ab", s2 = "eidbaooo")) # Output: true
+
+DONE = False
 ```
 
-The statement becomes a comment at the top, the `Solution` class comes with `pass`, and each example becomes a `print` with named arguments and the expected result in `# Output:`.
+The statement becomes a comment at the top, the `Solution` class comes with `pass`, and each example becomes a `print` with named arguments and the expected result in `# Output:`. The file always ends with a blank line and `DONE = False`.
+
+## Marking exercises as done
+
+When you finish an exercise, change its last line to `DONE = True`. The sync then ticks the matching checkbox in the root `README.md`:
+
+```
+sync.bat
+```
+
+```
+python _automation/sync.py
+```
+
+It also runs by itself at the start of `start.bat`, so in practice you only change `False` to `True` and keep going. The sync lists what it is going to change and asks for confirmation (Enter to update, `n` to skip). If everything is already up to date, `sync.bat` says so and `start.bat` says nothing.
+
+Rules:
+
+- **The file decides, when it has the constant.** `DONE = True` ticks `[x]` and `DONE = False` unticks `[ ]`.
+- **Matched by title.** The title in the file name (`04. Permutation in String.py`) is compared with the README title, ignoring case, spaces and symbols. The numbers in the names are not used for this, so reordering the README does not break anything.
+- **The code is never run.** The `DONE` line is only read (with `ast`), so the `print`s and the unfinished code of the exercises do not execute.
+- **Minimal edit.** Only the character inside the brackets changes. Line endings (CRLF), the encoding and the rest of the README stay exactly as they were.
+- **Warnings instead of failures.** A file with a syntax error, a `DONE` that is not `True`/`False`, a title that is not in the README or two files with the same title are reported with an `Aviso:` line and skipped. The other files are still processed.
 
 ## How the script finds the folder and the number
 
-The tool reads the `README.md` in the repository root (it is never modified). The expected format is:
+The tool reads the `README.md` in the repository root. The only thing it ever changes in it is the checkbox of an exercise, through the sync. The expected format is:
 
 ```markdown
 ## 1. Array & Hashing
@@ -87,17 +113,23 @@ The tool reads the `README.md` in the repository root (it is never modified). Th
 
 ```
 _automation/
-├── main.py              entry point and main flow
+├── main.py              entry point: runs the sync, then the create-exercise flow
+├── sync.py              entry point of the sync (also called by main.py)
+├── settings.py          ROOT and EXERCISES_DIR
 ├── core/                logic, does not touch the computer
 │   ├── errors.py          the tool's standard error (AutomationError)
-│   ├── readme_reader.py   reads the README and finds the folder and position
+│   ├── readme_reader.py   reads the README: folder, position and checkbox of each exercise
+│   ├── readme_sync.py     decides which checkboxes change and edits the README text
+│   ├── done_reader.py     reads the DONE constant of an exercise (without running it)
 │   ├── problem_parser.py  extracts title, statement and examples from the copied text
 │   ├── code_parser.py     reads the Solution class and its methods
-│   └── file_builder.py    builds the final file content
+│   └── file_builder.py    builds the final file content (ends with DONE = False)
 ├── system/              parts that interact with the computer
 │   ├── clipboard.py       reads the clipboard (tkinter)
 │   ├── keyboard.py        waits for Enter or Y/N and ignores typed or pasted text
-│   └── writer.py          validates names, creates folder and file, opens VS Code
+│   ├── writer.py          validates names, creates folder and file, opens VS Code
+│   ├── scanner.py         goes through exercises/ and reads the DONE of each file
+│   └── readme_file.py     reads and writes the README keeping CRLF and encoding
 └── tests/               automated tests and sample texts (samples/)
 ```
 
@@ -114,5 +146,6 @@ python -m unittest discover -s tests -t .
 - Python 3.9 or newer, with `tkinter` installed (it already comes with Python on Windows and macOS; on Linux you may need to install the `python3-tk` package).
 - No scraping of LeetCode. The text always comes from the clipboard, copied by you.
 - If the exercise file already exists, the tool stops with an error and does not overwrite anything.
+- The sync never edits the exercise files, only the README.
 - The Enter-only input works in Windows terminals. On other systems it falls back to the regular `input()`.
 - Files are created with Windows line endings (CRLF), the same as the ones already in the repository.
