@@ -29,12 +29,15 @@ At these prompts the tool only waits for a single key (Enter, or `n` on the conf
 
 ## What it generates
 
-The file goes into the topic folder, and both the folder and the file get a two-digit number, following the order of the `README.md` in the repository root.
+The file goes into the topic folder inside `exercises/`, and both the folder and the file get a two-digit number, following the order of the `README.md` in the repository root. The `exercises/` folder is created automatically if it does not exist.
 
 ```
-02. Two Pointers/
-└── 01. Valid Palindrome.py
+exercises/
+└── 02. Two Pointers/
+    └── 01. Valid Palindrome.py
 ```
+
+The folder name is the `EXERCISES_DIR` constant at the top of `main.py`.
 
 File content (example with 567. Permutation in String):
 
