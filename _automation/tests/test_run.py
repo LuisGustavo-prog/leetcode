@@ -47,9 +47,21 @@ class RunTests(unittest.TestCase):
 
     def test_creates_numbered_folder_and_file(self):
         file = self.run_flow(self.permutation_texts())
-        expected = self.root / "03. Sliding Window" / "04. Permutation in String.py"
+        expected = (
+            self.root / "exercises" / "03. Sliding Window" / "04. Permutation in String.py"
+        )
         self.assertEqual(file, expected)
         self.assertEqual(self.opened, [expected])
+
+    def test_nothing_is_created_outside_the_exercises_folder(self):
+        self.run_flow(self.permutation_texts())
+        created = {path.name for path in self.root.iterdir()}
+        self.assertEqual(created, {"README.md", "exercises"})
+
+    def test_exercises_folder_is_created_when_missing(self):
+        self.assertFalse((self.root / "exercises").exists())
+        self.run_flow(self.permutation_texts())
+        self.assertTrue((self.root / "exercises").is_dir())
 
     def test_file_uses_crlf_line_endings(self):
         file = self.run_flow(self.permutation_texts())
@@ -60,7 +72,7 @@ class RunTests(unittest.TestCase):
     def test_cancel_creates_nothing(self):
         result = self.run_flow(self.permutation_texts(), confirms=(False,))
         self.assertIsNone(result)
-        self.assertFalse((self.root / "03. Sliding Window").exists())
+        self.assertFalse((self.root / "exercises").exists())
 
     def test_existing_file_stops_before_asking_for_the_code(self):
         self.run_flow(self.permutation_texts())
@@ -74,7 +86,7 @@ class RunTests(unittest.TestCase):
         text = sample("permutation_in_string.txt").replace("Permutation in String", "Something Else", 1)
         with self.assertRaises(AutomationError):
             self.run_flow([text, sample("permutation_in_string_code.txt")])
-        self.assertFalse((self.root / "03. Sliding Window").exists())
+        self.assertFalse((self.root / "exercises").exists())
 
     def test_missing_title_asks_for_the_name(self):
         text = sample("permutation_in_string.txt").split("\n", 1)[1]
@@ -83,12 +95,6 @@ class RunTests(unittest.TestCase):
             names=("Permutation in String",),
         )
         self.assertEqual(file.name, "04. Permutation in String.py")
-
-    def test_old_unpadded_folder_is_detected(self):
-        (self.root / "3. Sliding Window").mkdir()
-        with self.assertRaises(AutomationError) as context:
-            self.run_flow(self.permutation_texts())
-        self.assertIn("pasta antiga", str(context.exception))
 
     def test_two_digit_sections_keep_their_number(self):
         text = sample("permutation_in_string.txt").replace(
@@ -102,7 +108,7 @@ class RunTests(unittest.TestCase):
         with self.assertRaises(AutomationError) as context:
             self.run_flow([sample("permutation_in_string.txt")] * 2)
         self.assertIn("não parece código", str(context.exception))
-        self.assertFalse((self.root / "03. Sliding Window").exists())
+        self.assertFalse((self.root / "exercises").exists())
 
 
 if __name__ == "__main__":
