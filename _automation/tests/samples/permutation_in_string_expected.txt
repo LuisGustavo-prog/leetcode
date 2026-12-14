@@ -25,3 +25,5 @@ class Solution(object):
 sol = Solution()
 print(sol.checkInclusion(s1 = "ab", s2 = "eidbaooo")) # Output: true
 print(sol.checkInclusion(s1 = "ab", s2 = "eidboaoo")) # Output: false
+
+DONE = False

@@ -7,6 +7,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from core.code_parser import Method, StarterCode, parse_starter_code
+from core.done_reader import read_done
 from core.file_builder import build_file
 from core.problem_parser import Example, Problem, parse_problem
 
@@ -63,7 +64,7 @@ class FileBuilderTests(unittest.TestCase):
             "    def top(self):\n        pass\n\n"
             "    def getMin(self):\n        pass\n"
         )
-        self.assertTrue(result.content.endswith(expected_class))
+        self.assertTrue(result.content.endswith(expected_class + "\nDONE = False\n"))
         self.assertNotIn("sol = Solution()", result.content)
         self.assertEqual(len(result.warnings), 1)
         compile(result.content, "generated", "exec")
@@ -95,6 +96,20 @@ class FileBuilderTests(unittest.TestCase):
         result = build_file(problem, starter)
         self.assertIn("def solve(a, b):", result.content)
         self.assertEqual(len(result.warnings), 1)
+
+    def test_every_kind_of_file_ends_with_a_blank_line_and_done_false(self):
+        problem = parse_problem(sample("permutation_in_string.txt"))
+        codes = [
+            sample("permutation_in_string_code.txt"),  # problema comum, com prints
+            sample("min_stack_code.txt"),  # design, só o esqueleto
+            "def solve(a, b):\n    pass\n",  # sem classe, copiado como veio
+        ]
+        for code in codes:
+            with self.subTest(code=code[:25]):
+                content = build_file(problem, parse_starter_code(code)).content
+                self.assertTrue(content.endswith("\n\nDONE = False\n"))
+                self.assertFalse(content.endswith("\n\n\nDONE = False\n"))
+                self.assertIs(read_done(content), False)
 
     def test_node_warning(self):
         problem = parse_problem(sample("permutation_in_string.txt"))
