@@ -23,7 +23,9 @@ The flow has two steps:
 1. **Step 1/2:** on LeetCode, copy the **problem description**, starting with the title (e.g. `567. Permutation in String`), then press Enter in the terminal.
 2. **Step 2/2:** click the LeetCode code editor, press `Ctrl+A` and `Ctrl+C` to copy the **starter code**, then press Enter in the terminal.
 
-The script shows a summary (problem, method, number of examples and the file path) and asks for confirmation. Press Enter to create the file or type `n` to cancel. Once created, the file opens in VS Code.
+The script shows a summary (problem, method, number of examples and the file path) and asks for confirmation. Press Enter to create the file or `n` to cancel. Once created, the file opens in VS Code.
+
+At these prompts the tool only waits for a single key (Enter, or `n` on the confirmation). Anything typed or pasted in the terminal is ignored, so there is no need to paste anything: the text is always read from the clipboard.
 
 ## What it generates
 
@@ -91,6 +93,7 @@ _automation/
 │   └── file_builder.py    builds the final file content
 ├── system/              parts that interact with the computer
 │   ├── clipboard.py       reads the clipboard (tkinter)
+│   ├── keyboard.py        waits for Enter or Y/N and ignores typed or pasted text
 │   └── writer.py          validates names, creates folder and file, opens VS Code
 └── tests/               automated tests and sample texts (samples/)
 ```
@@ -108,4 +111,5 @@ python -m unittest discover -s tests -t .
 - Python 3.9 or newer, with `tkinter` installed (it already comes with Python on Windows and macOS; on Linux you may need to install the `python3-tk` package).
 - No scraping of LeetCode. The text always comes from the clipboard, copied by you.
 - If the exercise file already exists, the tool stops with an error and does not overwrite anything.
+- The Enter-only input works in Windows terminals. On other systems it falls back to the regular `input()`.
 - Files are created with Windows line endings (CRLF), the same as the ones already in the repository.
