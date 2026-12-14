@@ -27,19 +27,20 @@ class RunTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def make_inputs(self, texts, answers=("",)):
+    def make_inputs(self, texts, names=(), confirms=(True,)):
         texts = iter(texts)
-        answers = iter(answers)
+        names = iter(names)
+        confirms = iter(confirms)
 
         def get_text(_message):
             self.asked += 1
             return next(texts)
 
-        return get_text, lambda _prompt: next(answers)
+        return get_text, lambda _prompt: next(names), lambda _prompt: next(confirms)
 
-    def run_flow(self, texts, answers=("",)):
-        get_text, ask = self.make_inputs(texts, answers)
-        return run(self.root, get_text, ask, self.opened.append)
+    def run_flow(self, texts, names=(), confirms=(True,)):
+        get_text, ask, confirm = self.make_inputs(texts, names, confirms)
+        return run(self.root, get_text, ask, confirm, self.opened.append)
 
     def permutation_texts(self):
         return [sample("permutation_in_string.txt"), sample("permutation_in_string_code.txt")]
@@ -57,7 +58,7 @@ class RunTests(unittest.TestCase):
         self.assertNotIn(b"\n", data.replace(b"\r\n", b""))
 
     def test_cancel_creates_nothing(self):
-        result = self.run_flow(self.permutation_texts(), answers=("n",))
+        result = self.run_flow(self.permutation_texts(), confirms=(False,))
         self.assertIsNone(result)
         self.assertFalse((self.root / "03. Sliding Window").exists())
 
@@ -79,7 +80,7 @@ class RunTests(unittest.TestCase):
         text = sample("permutation_in_string.txt").split("\n", 1)[1]
         file = self.run_flow(
             [text, sample("permutation_in_string_code.txt")],
-            answers=("Permutation in String", ""),
+            names=("Permutation in String",),
         )
         self.assertEqual(file.name, "04. Permutation in String.py")
 
