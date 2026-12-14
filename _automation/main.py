@@ -48,8 +48,12 @@ def run(root, get_text, ask, open_file):
     print()
     label = f" (LeetCode {problem.number})" if problem.number else ""
     print(f"Problema: {exercise.title}{label}")
-    if starter.method:
-        print(f"Método: {starter.method}({', '.join(starter.params)})")
+    if starter.main_method:
+        method = starter.main_method
+        print(f"Método: {method.name}({', '.join(method.params)})")
+    elif starter.methods:
+        names = ", ".join(method.name for method in starter.methods)
+        print(f"Classe {starter.class_name}, métodos: {names}")
     print(f"Exemplos encontrados: {len(problem.examples)}")
     for warning in result.warnings:
         print(f"Aviso: {warning}")

@@ -1,4 +1,4 @@
-"""Extrai o nome do método e dos parâmetros do código inicial do LeetCode."""
+"""Lê a classe do código inicial do LeetCode: nome da classe e todos os métodos."""
 
 from __future__ import annotations
 
@@ -7,17 +7,38 @@ from dataclasses import dataclass
 
 from errors import AutomationError
 
-CLASS_RE = re.compile(r"^class\s+Solution\b", re.M)
+CLASS_RE = re.compile(r"^class\s+(\w+)", re.M)
 DEF_RE = re.compile(r"^[ \t]+def\s+(\w+)\s*\(", re.M)
+CODE_AT_COLUMN_ZERO_RE = re.compile(r"^[^\s#]", re.M)
 NODE_RE = re.compile(r"\b(ListNode|TreeNode|Node)\b")
 
 
 @dataclass(frozen=True)
-class StarterCode:
-    method: str | None  # None quando não há classe Solution (problemas de design)
+class Method:
+    name: str
     params: list[str]
+
+
+@dataclass(frozen=True)
+class StarterCode:
+    class_name: str | None  # None quando o código não tem nenhuma classe
+    methods: list[Method]  # todos os métodos da classe, na ordem (inclui __init__)
     raw: str
     uses_nodes: bool
+
+    @property
+    def main_method(self) -> Method | None:
+        """O método único de um problema comum (class Solution, sem __init__).
+
+        Só nesse caso dá para gerar os prints dos exemplos.
+        """
+        if (
+            self.class_name == "Solution"
+            and len(self.methods) == 1
+            and self.methods[0].name != "__init__"
+        ):
+            return self.methods[0]
+        return None
 
 
 def parse_starter_code(text: str) -> StarterCode:
@@ -35,16 +56,29 @@ def parse_starter_code(text: str) -> StarterCode:
     if not class_match:
         return StarterCode(None, [], code, uses_nodes)
 
-    rest = code[class_match.end():]
-    for def_match in DEF_RE.finditer(rest):
-        if def_match.group(1) == "__init__":
-            continue
-        inside = _inside_parentheses(rest, def_match.end() - 1)
-        if inside is None:
-            break
-        return StarterCode(def_match.group(1), _param_names(inside), code, uses_nodes)
+    return StarterCode(
+        class_match.group(1), _read_methods(_class_body(code, class_match)), code, uses_nodes
+    )
 
-    return StarterCode(None, [], code, uses_nodes)
+
+def _class_body(code: str, class_match: re.Match) -> str:
+    """Texto da classe: vai até a primeira linha de código fora da indentação."""
+    rest = code[class_match.end():]
+    first_line_end = rest.find("\n")
+    if first_line_end == -1:
+        return rest
+
+    end = CODE_AT_COLUMN_ZERO_RE.search(rest, first_line_end)
+    return rest[: end.start()] if end else rest
+
+
+def _read_methods(body: str) -> list[Method]:
+    methods = []
+    for def_match in DEF_RE.finditer(body):
+        inside = _inside_parentheses(body, def_match.end() - 1)
+        if inside is not None:
+            methods.append(Method(def_match.group(1), _param_names(inside)))
+    return methods
 
 
 def _inside_parentheses(text: str, open_index: int) -> str | None:
