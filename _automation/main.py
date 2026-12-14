@@ -1,0 +1,83 @@
+"""Ponto de entrada: python _automation/main.py (a partir da raiz do repositório)."""
+
+import sys
+
+sys.dont_write_bytecode = True
+
+from pathlib import Path
+
+from clipboard import ask_clipboard
+from code_parser import parse_starter_code
+from errors import AutomationError
+from file_builder import build_file
+from problem_parser import parse_problem
+from readme_reader import find_exercise, read_exercises
+from writer import open_in_editor, plan_paths, write_exercise
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIRM_ANSWERS = {"", "s", "sim", "y", "yes"}
+
+STEP_1 = (
+    "Passo 1/2: copie a DESCRIÇÃO do problema no LeetCode, começando pelo "
+    "título (ex: 567. Permutation in String)."
+)
+STEP_2 = (
+    "Passo 2/2: copie o CÓDIGO INICIAL (clique no editor do LeetCode, "
+    "Ctrl+A e Ctrl+C)."
+)
+
+
+def run(root, get_text, ask, open_file):
+    """Fluxo completo. Recebe funções de entrada para poder ser testado."""
+    exercises = read_exercises(root / "README.md")
+
+    problem = parse_problem(get_text(STEP_1))
+    title = problem.title
+    if title is None:
+        title = ask(
+            "Não achei o título no texto. Digite o nome do exercício "
+            "como está no README: "
+        ).strip()
+
+    exercise = find_exercise(exercises, title)
+    folder, file = plan_paths(root, exercise)
+
+    starter = parse_starter_code(get_text(STEP_2))
+    result = build_file(problem, starter)
+
+    print()
+    label = f" (LeetCode {problem.number})" if problem.number else ""
+    print(f"Problema: {exercise.title}{label}")
+    if starter.method:
+        print(f"Método: {starter.method}({', '.join(starter.params)})")
+    print(f"Exemplos encontrados: {len(problem.examples)}")
+    for warning in result.warnings:
+        print(f"Aviso: {warning}")
+
+    relative = file.relative_to(root).as_posix()
+    print(f"Vai criar: {relative}")
+    answer = ask("Enter para confirmar, ou n para cancelar: ").strip().lower()
+    if answer not in CONFIRM_ANSWERS:
+        print("Cancelado, nada foi criado.")
+        return None
+
+    write_exercise(folder, file, result.content)
+    print(f"Criado: {relative}")
+    open_file(file)
+    return file
+
+
+def main() -> int:
+    try:
+        run(ROOT, ask_clipboard, input, open_in_editor)
+    except AutomationError as error:
+        print(f"\nErro: {error}")
+        return 1
+    except KeyboardInterrupt:
+        print("\nCancelado.")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
