@@ -16,6 +16,7 @@ from core.readme_reader import find_exercise, read_exercises
 from system.writer import open_in_editor, plan_paths, write_exercise
 
 ROOT = Path(__file__).resolve().parent.parent
+EXERCISES_DIR = "exercises"  # pasta (dentro da raiz) onde os exercícios são criados
 
 STEP_1 = (
     "Passo 1/2: copie a DESCRIÇÃO do problema no LeetCode, começando pelo "
@@ -44,7 +45,7 @@ def run(root, get_text, ask, confirm_creation, open_file):
         ).strip()
 
     exercise = find_exercise(exercises, title)
-    folder, file = plan_paths(root, exercise)
+    folder, file = plan_paths(root, root / EXERCISES_DIR, exercise)
 
     starter = parse_starter_code(get_text(STEP_2))
     result = build_file(problem, starter)
