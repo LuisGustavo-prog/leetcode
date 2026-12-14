@@ -6,6 +6,7 @@ import ast
 from dataclasses import dataclass
 
 from core.code_parser import Method, StarterCode
+from core.done_reader import DONE_LINE
 from core.problem_parser import Problem
 
 QUOTES = str.maketrans({"“": '"', "”": '"', "‘": "'", "’": "'"})
@@ -48,7 +49,8 @@ def build_file(problem: Problem, starter: StarterCode) -> BuildResult:
             "Este problema usa ListNode/TreeNode: os prints podem precisar de ajuste."
         )
 
-    return BuildResult("\n".join(parts) + "\n", warnings)
+    body = "\n".join(parts).rstrip()
+    return BuildResult(f"{body}\n\n{DONE_LINE}\n", warnings)
 
 
 def _class_skeleton(starter: StarterCode) -> str:

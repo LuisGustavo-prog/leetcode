@@ -1,6 +1,6 @@
 """Lê o README da raiz e descobre pasta e posição de cada exercício.
 
-O README só é lido, nunca alterado.
+Este módulo só lê. Quem altera o README é o sync (core/readme_sync.py).
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ from pathlib import Path
 from core.errors import AutomationError
 
 SECTION_RE = re.compile(r"^##\s+(\d+)\.\s+(.+?)\s*$")
-ITEM_RE = re.compile(r"^-\s+\[[ xX]\]\s+(.+?)\s*$")
+ITEM_RE = re.compile(r"^-\s+\[(?P<mark>[ xX])\]\s+(?P<title>.+?)\s*$")
 
 
 @dataclass(frozen=True)
@@ -24,20 +24,30 @@ class Exercise:
     title: str
 
 
+@dataclass(frozen=True)
+class ReadmeItem:
+    """Uma linha de exercício do README, com o estado do checkbox."""
+
+    exercise: Exercise
+    checked: bool
+    line_index: int  # linha dentro do texto do README, começando em 0
+    mark_column: int  # coluna do caractere dentro dos colchetes ([x] ou [ ])
+
+
 def normalize_title(title: str) -> str:
     """Deixa só letras e números em minúsculas, para comparar títulos."""
     return re.sub(r"[^a-z0-9]+", "", title.lower())
 
 
-def read_exercises(readme_path: Path) -> list[Exercise]:
-    if not readme_path.exists():
-        raise AutomationError(f"Não encontrei o README em {readme_path}.")
-
-    exercises: list[Exercise] = []
+def parse_items(text: str) -> list[ReadmeItem]:
+    """Acha todos os itens '- [ ] Título' e a seção de cada um."""
+    items: list[ReadmeItem] = []
     section: tuple[int, str] | None = None
     position = 0
 
-    for line in readme_path.read_text(encoding="utf-8-sig").splitlines():
+    for index, raw_line in enumerate(text.splitlines(keepends=True)):
+        line = raw_line.rstrip("\r\n")
+
         section_match = SECTION_RE.match(line)
         if section_match:
             section = (int(section_match.group(1)), section_match.group(2))
@@ -47,9 +57,25 @@ def read_exercises(readme_path: Path) -> list[Exercise]:
         item_match = ITEM_RE.match(line)
         if item_match and section:
             position += 1
-            exercises.append(
-                Exercise(section[0], section[1], position, item_match.group(1))
+            exercise = Exercise(section[0], section[1], position, item_match.group("title"))
+            items.append(
+                ReadmeItem(
+                    exercise=exercise,
+                    checked=item_match.group("mark") in "xX",
+                    line_index=index,
+                    mark_column=item_match.start("mark"),
+                )
             )
+
+    return items
+
+
+def read_exercises(readme_path: Path) -> list[Exercise]:
+    if not readme_path.exists():
+        raise AutomationError(f"Não encontrei o README em {readme_path}.")
+
+    text = readme_path.read_text(encoding="utf-8-sig")
+    exercises = [item.exercise for item in parse_items(text)]
 
     if not exercises:
         raise AutomationError(

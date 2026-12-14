@@ -4,8 +4,8 @@ import sys
 
 sys.dont_write_bytecode = True
 
-from pathlib import Path
-
+from settings import EXERCISES_DIR, ROOT
+from sync import run_sync
 from system.clipboard import ask_clipboard
 from system.keyboard import confirm
 from core.code_parser import parse_starter_code
@@ -14,9 +14,6 @@ from core.file_builder import build_file
 from core.problem_parser import parse_problem
 from core.readme_reader import find_exercise, read_exercises
 from system.writer import open_in_editor, plan_paths, write_exercise
-
-ROOT = Path(__file__).resolve().parent.parent
-EXERCISES_DIR = "exercises"  # pasta (dentro da raiz) onde os exercícios são criados
 
 STEP_1 = (
     "Passo 1/2: copie a DESCRIÇÃO do problema no LeetCode, começando pelo "
@@ -77,6 +74,7 @@ def run(root, get_text, ask, confirm_creation, open_file):
 
 def main() -> int:
     try:
+        run_sync(ROOT, ROOT / EXERCISES_DIR, confirm)
         run(ROOT, ask_clipboard, input, confirm, open_in_editor)
     except AutomationError as error:
         print(f"\nErro: {error}")
