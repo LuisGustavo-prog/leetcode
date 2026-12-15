@@ -107,12 +107,12 @@ It always shows what it is going to delete and asks for confirmation (Enter to d
 
 Rules:
 
-- **History file.** Each creation writes `_automation/history.json` with the file path, whether the topic folder was created together, and a hash (SHA-256) of the original content. A new creation replaces it, a cancelled one does not touch it, and a successful undo deletes it. The file is in `.gitignore`.
+- **History file.** Each creation writes `_automation/data/history.json` with the file path, whether the topic folder was created together, and a hash (SHA-256) of the original content. The file is never deleted: a new creation overwrites it, a cancelled one does not touch it, and a successful undo overwrites it with `{}`. The `data/` folder is created automatically and is in `.gitignore`.
 - **The hash detects edits.** The file is compared with the hash saved at creation. Any change, even a single space, counts as edited.
 - **Folders are protected.** A folder that already existed before the creation is never removed. A folder created together with the file is only removed if it is empty, using `rmdir`, never a recursive delete.
 - **Only exercises.** The path in the history must be `exercises/<folder>/<file>.py`. Anything else (for example a hand-edited `history.json` pointing to the README) is refused and nothing is deleted.
 - **Ticked checkboxes stay.** The undo does not revert a `[x]` already placed by the sync. If you ticked it and then undid the file, untick it by hand.
-- **Nothing to undo.** Without a history, or after an undo, it only prints `Nada para desfazer.`. If the file was already deleted by hand, it clears the history and removes the empty folder the tool created.
+- **Nothing to undo.** Without a history, or when it is empty (`{}`, as left by an undo), it only prints `Nada para desfazer.`. A missing or blank file counts the same way. If the file was already deleted by hand, it clears the history and removes the empty folder the tool created.
 
 ## How the script finds the folder and the number
 
@@ -141,8 +141,9 @@ _automation/
 ├── main.py              entry point: runs the sync, then the create-exercise flow
 ├── sync.py              entry point of the sync (also called by main.py)
 ├── undo.py              entry point of the undo (deletes the last created file)
-├── settings.py          ROOT, EXERCISES_DIR and HISTORY_PATH
-├── history.json         last creation, written by main.py (ignored by git)
+├── settings.py          ROOT, EXERCISES_DIR, DATA_DIR and HISTORY_PATH
+├── data/                state files, created on demand (ignored by git)
+│   └── history.json       last creation, written by main.py, overwritten by the undo
 ├── core/                logic, does not touch the computer
 │   ├── errors.py          the tool's standard error (AutomationError)
 │   ├── readme_reader.py   reads the README: folder, position and checkbox of each exercise
@@ -156,7 +157,7 @@ _automation/
 │   ├── clipboard.py       reads the clipboard (tkinter)
 │   ├── keyboard.py        waits for Enter or Y/N and ignores typed or pasted text
 │   ├── writer.py          validates names, creates and removes folder and file, opens VS Code
-│   ├── history_file.py    reads and writes history.json, hashes a file
+│   ├── history_file.py    reads and writes data/history.json, hashes a file
 │   ├── scanner.py         goes through exercises/ and reads the DONE of each file
 │   └── readme_file.py     reads and writes the README keeping CRLF and encoding
 └── tests/               automated tests and sample texts (samples/)

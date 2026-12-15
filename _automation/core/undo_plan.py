@@ -62,8 +62,8 @@ def record_from_dict(data: object) -> CreationRecord:
 
 
 _BAD_HISTORY = (
-    "O histórico do desfazer está inválido. Apague o arquivo history.json "
-    "da pasta _automation (nada será desfeito)."
+    "O histórico do desfazer está inválido. Apague o arquivo "
+    "_automation/data/history.json (nada será desfeito)."
 )
 
 
@@ -86,7 +86,7 @@ def plan_undo(
         raise AutomationError(
             f'O histórico aponta para "{record.file}", que não é um exercício '
             f"dentro de {base.name}/. Por segurança, nada foi apagado. "
-            "Apague o arquivo history.json da pasta _automation."
+            "Apague o arquivo _automation/data/history.json."
         )
 
     missing = current_hash is None

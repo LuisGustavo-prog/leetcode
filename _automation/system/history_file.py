@@ -1,4 +1,8 @@
-"""Lê e grava o histórico da última criação (history.json)."""
+"""Lê e grava o histórico da última criação (data/history.json).
+
+O arquivo nunca é apagado pela ferramenta: depois de um desfazer ele é
+sobrescrito com {} (sem nada para desfazer), e a próxima criação grava por cima.
+"""
 
 from __future__ import annotations
 
@@ -11,36 +15,54 @@ from core.undo_plan import CreationRecord, content_hash, record_from_dict, recor
 
 
 def read_history(path: Path) -> CreationRecord | None:
-    """Devolve a última criação, ou None se não há histórico."""
+    """Devolve a última criação, ou None se não há nada para desfazer.
+
+    Arquivo ausente, vazio ou com {} significam "nada para desfazer".
+    """
     if not path.exists():
         return None
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        data = json.loads(text) if text.strip() else {}
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         raise AutomationError(
             "Não consegui ler o histórico do desfazer. Apague o arquivo "
-            "history.json da pasta _automation (nada será desfeito)."
+            "_automation/data/history.json (nada será desfeito)."
         ) from None
+    if data == {}:
+        return None
     return record_from_dict(data)
 
 
-def write_history(path: Path, record: CreationRecord) -> None:
-    """Grava num arquivo temporário e troca, para não deixar o histórico pela metade."""
+def _write(path: Path, data: dict, failure: str) -> None:
+    """Grava num arquivo temporário e troca, para não deixar o histórico pela metade.
+
+    Cria a pasta do arquivo (data/) se ela não existir.
+    """
     temp = path.with_name(path.name + ".tmp")
     try:
-        temp.write_text(json.dumps(record_to_dict(record), indent=2) + "\n", encoding="utf-8")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
         os.replace(temp, path)
     except OSError as error:
-        raise AutomationError(
-            f"O arquivo foi criado, mas não consegui gravar o histórico do desfazer: {error}"
-        ) from None
+        raise AutomationError(f"{failure}: {error}") from None
     finally:
         if temp.exists():
             temp.unlink()
 
 
+def write_history(path: Path, record: CreationRecord) -> None:
+    """Sobrescreve o histórico com a última criação."""
+    _write(
+        path,
+        record_to_dict(record),
+        "O arquivo foi criado, mas não consegui gravar o histórico do desfazer",
+    )
+
+
 def clear_history(path: Path) -> None:
-    path.unlink(missing_ok=True)
+    """Sobrescreve o histórico com {}, sem apagar o arquivo."""
+    _write(path, {}, "Não consegui limpar o histórico do desfazer")
 
 
 def hash_of_file(file: Path) -> str | None:

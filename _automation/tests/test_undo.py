@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import shutil
 import sys
 import tempfile
@@ -25,7 +26,7 @@ class UndoTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.exercises = self.root / "exercises"
-        self.history = self.root / "history.json"
+        self.history = self.root / "data" / "history.json"
         shutil.copy(HERE / "samples" / "README_sample.md", self.root / "README.md")
         self.folder = self.exercises / "03. Sliding Window"
         self.file = self.folder / "04. Permutation in String.py"
@@ -79,10 +80,16 @@ class UndoTests(unittest.TestCase):
         self.assertIn("Apagado:", out)
         self.assertIn("Pasta removida:", out)
 
-    def test_undo_clears_the_history(self):
+    def test_undo_overwrites_the_history_instead_of_deleting_it(self):
         self.create()
         self.undo()
-        self.assertFalse(self.history.exists())
+        self.assertTrue(self.history.exists())
+        self.assertEqual(json.loads(self.history.read_text(encoding="utf-8")), {})
+        self.assertIsNone(read_history(self.history))
+
+    def test_nothing_to_undo_after_an_undo(self):
+        self.create()
+        self.undo()
         done, out = self.undo()
         self.assertFalse(done)
         self.assertIn("Nada para desfazer", out)
@@ -152,7 +159,8 @@ class UndoTests(unittest.TestCase):
         self.assertFalse(done)
         self.assertEqual(len(self.asked), 0)
         self.assertIn("já não existe", out)
-        self.assertFalse(self.history.exists())
+        self.assertIsNone(read_history(self.history))
+        self.assertTrue(self.history.exists())
         self.assertFalse(self.folder.exists())
 
     def test_cancelled_creation_does_not_touch_the_history(self):
@@ -197,6 +205,7 @@ class UndoTests(unittest.TestCase):
 
     def test_tampered_history_outside_exercises_deletes_nothing(self):
         victim = self.root / "README.md"
+        self.history.parent.mkdir(parents=True)
         self.history.write_text(
             '{"file": "README.md", "folder_created": false, "sha256": "abc"}',
             encoding="utf-8",
@@ -207,10 +216,34 @@ class UndoTests(unittest.TestCase):
         self.assertTrue(self.history.exists())
 
     def test_corrupt_history_gives_a_clear_error(self):
+        self.history.parent.mkdir(parents=True)
         self.history.write_text("{nao é json", encoding="utf-8")
         with self.assertRaises(AutomationError) as context:
             self.undo()
         self.assertIn("history.json", str(context.exception))
+
+    def test_data_folder_is_created_when_missing(self):
+        self.assertFalse(self.history.parent.exists())
+        self.create()
+        self.assertTrue(self.history.is_file())
+
+    def test_same_file_is_reused_across_creations_and_undos(self):
+        self.create()
+        self.undo()
+        self.create()
+        self.assertEqual(read_history(self.history).file, "exercises/03. Sliding Window/04. Permutation in String.py")
+        done, _ = self.undo()
+        self.assertTrue(done)
+        self.assertFalse(self.file.exists())
+        self.assertEqual(sorted(path.name for path in self.history.parent.iterdir()), ["history.json"])
+
+    def test_empty_or_blank_history_means_nothing_to_undo(self):
+        self.history.parent.mkdir(parents=True)
+        for text in ("", "  \n", "{}", "{}\n"):
+            self.history.write_text(text, encoding="utf-8")
+            done, out = self.undo()
+            self.assertFalse(done, msg=repr(text))
+            self.assertIn("Nada para desfazer", out)
 
     def test_run_without_history_path_records_nothing(self):
         texts = iter([sample("permutation_in_string.txt"), sample("permutation_in_string_code.txt")])
