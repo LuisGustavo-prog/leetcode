@@ -4,7 +4,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
-from settings import EXERCISES_DIR, ROOT
+from settings import EXERCISES_DIR, HISTORY_PATH, ROOT
 from sync import run_sync
 from system.clipboard import ask_clipboard
 from system.keyboard import confirm
@@ -13,6 +13,8 @@ from core.errors import AutomationError
 from core.file_builder import build_file
 from core.problem_parser import parse_problem
 from core.readme_reader import find_exercise, read_exercises
+from core.undo_plan import CreationRecord, content_hash
+from system.history_file import write_history
 from system.writer import open_in_editor, plan_paths, write_exercise
 
 STEP_1 = (
@@ -25,11 +27,13 @@ STEP_2 = (
 )
 
 
-def run(root, get_text, ask, confirm_creation, open_file):
+def run(root, get_text, ask, confirm_creation, open_file, history_path=None):
     """Fluxo completo. Recebe funções de entrada para poder ser testado.
 
     ask: pergunta que exige texto digitado (só o título, quando não for achado).
     confirm_creation: devolve True para criar o arquivo e False para cancelar.
+    history_path: onde gravar a última criação para o desfazer (undo.py). Sem
+    ele, nada é gravado.
     """
     exercises = read_exercises(root / "README.md")
 
@@ -66,8 +70,11 @@ def run(root, get_text, ask, confirm_creation, open_file):
         print("Cancelado, nada foi criado.")
         return None
 
-    write_exercise(folder, file, result.content)
+    folder_created = write_exercise(folder, file, result.content)
     print(f"Criado: {relative}")
+    if history_path is not None:
+        record = CreationRecord(relative, folder_created, content_hash(file.read_bytes()))
+        write_history(history_path, record)
     open_file(file)
     return file
 
@@ -75,7 +82,7 @@ def run(root, get_text, ask, confirm_creation, open_file):
 def main() -> int:
     try:
         run_sync(ROOT, ROOT / EXERCISES_DIR, confirm)
-        run(ROOT, ask_clipboard, input, confirm, open_in_editor)
+        run(ROOT, ask_clipboard, input, confirm, open_in_editor, HISTORY_PATH)
     except AutomationError as error:
         print(f"\nErro: {error}")
         return 1

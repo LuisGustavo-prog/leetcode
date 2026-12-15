@@ -36,10 +36,29 @@ def plan_paths(root: Path, exercises_dir: Path, exercise: Exercise) -> tuple[Pat
     return folder, file
 
 
-def write_exercise(folder: Path, file: Path, content: str) -> None:
+def write_exercise(folder: Path, file: Path, content: str) -> bool:
+    """Cria a pasta (se faltar) e o arquivo. Devolve True se a pasta foi criada agora."""
+    folder_created = not folder.exists()
     folder.mkdir(parents=True, exist_ok=True)
     with open(file, "x", encoding="utf-8", newline=LINE_ENDING) as handle:
         handle.write(content)
+    return folder_created
+
+
+def remove_exercise(file: Path, folder: Path, remove_folder: bool) -> bool:
+    """Apaga o arquivo e, se pedido, a pasta, mas só quando ela está vazia.
+
+    Usa rmdir (nunca rmtree), então nada além do arquivo e de uma pasta vazia
+    pode sumir. Devolve True se a pasta foi removida.
+    """
+    file.unlink(missing_ok=True)
+    if not remove_folder:
+        return False
+    try:
+        folder.rmdir()
+    except OSError:
+        return False  # não está vazia (ou já não existe): fica como está
+    return True
 
 
 def open_in_editor(file: Path) -> None:
