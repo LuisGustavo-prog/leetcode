@@ -1,6 +1,6 @@
 # _automation
 
-A Python tool that creates the file for a LeetCode exercise, already in the repository's standard format. Instead of building everything by hand, you copy the problem statement and the starter code from LeetCode, and the script generates the numbered file in the right folder, with the statement as comments and the examples ready to run. It also keeps the progress checkboxes of the root `README.md` in sync with the exercises you finished.
+A Python tool that creates the file for a LeetCode exercise, already in the repository's standard format. Instead of building everything by hand, you copy the problem statement and the starter code from LeetCode, and the script generates the numbered file in the right folder, with the statement as comments and the examples ready to run. It also keeps the progress checkboxes of the root `README.md` in sync with the exercises you finished, and can undo the last file it created.
 
 The script only uses the Python standard library, so there is nothing to install.
 
@@ -89,6 +89,31 @@ Rules:
 - **Minimal edit.** Only the character inside the brackets changes. Line endings (CRLF), the encoding and the rest of the README stay exactly as they were.
 - **Warnings instead of failures.** A file with a syntax error, a `DONE` that is not `True`/`False`, a title that is not in the README or two files with the same title are reported with an `Aviso:` line and skipped. The other files are still processed.
 
+## Undoing the last creation
+
+If you created the wrong exercise, undo it with:
+
+```
+undo.bat
+```
+
+```
+python _automation/undo.py
+```
+
+It only undoes the **last** creation made by the tool, one step back. It deletes the exercise file and, if the topic folder was created together with it, that folder too (only when it is empty). The root `README.md` is never changed.
+
+It always shows what it is going to delete and asks for confirmation (Enter to delete, `n` to cancel). If the file was edited after it was created, it adds a warning that what you wrote in it will be lost, and still asks.
+
+Rules:
+
+- **History file.** Each creation writes `_automation/history.json` with the file path, whether the topic folder was created together, and a hash (SHA-256) of the original content. A new creation replaces it, a cancelled one does not touch it, and a successful undo deletes it. The file is in `.gitignore`.
+- **The hash detects edits.** The file is compared with the hash saved at creation. Any change, even a single space, counts as edited.
+- **Folders are protected.** A folder that already existed before the creation is never removed. A folder created together with the file is only removed if it is empty, using `rmdir`, never a recursive delete.
+- **Only exercises.** The path in the history must be `exercises/<folder>/<file>.py`. Anything else (for example a hand-edited `history.json` pointing to the README) is refused and nothing is deleted.
+- **Ticked checkboxes stay.** The undo does not revert a `[x]` already placed by the sync. If you ticked it and then undid the file, untick it by hand.
+- **Nothing to undo.** Without a history, or after an undo, it only prints `Nada para desfazer.`. If the file was already deleted by hand, it clears the history and removes the empty folder the tool created.
+
 ## How the script finds the folder and the number
 
 The tool reads the `README.md` in the repository root. The only thing it ever changes in it is the checkbox of an exercise, through the sync. The expected format is:
@@ -115,7 +140,9 @@ The tool reads the `README.md` in the repository root. The only thing it ever ch
 _automation/
 ├── main.py              entry point: runs the sync, then the create-exercise flow
 ├── sync.py              entry point of the sync (also called by main.py)
-├── settings.py          ROOT and EXERCISES_DIR
+├── undo.py              entry point of the undo (deletes the last created file)
+├── settings.py          ROOT, EXERCISES_DIR and HISTORY_PATH
+├── history.json         last creation, written by main.py (ignored by git)
 ├── core/                logic, does not touch the computer
 │   ├── errors.py          the tool's standard error (AutomationError)
 │   ├── readme_reader.py   reads the README: folder, position and checkbox of each exercise
@@ -123,11 +150,13 @@ _automation/
 │   ├── done_reader.py     reads the DONE constant of an exercise (without running it)
 │   ├── problem_parser.py  extracts title, statement and examples from the copied text
 │   ├── code_parser.py     reads the Solution class and its methods
-│   └── file_builder.py    builds the final file content (ends with DONE = False)
+│   ├── file_builder.py    builds the final file content (ends with DONE = False)
+│   └── undo_plan.py       decides what the undo deletes and validates the history
 ├── system/              parts that interact with the computer
 │   ├── clipboard.py       reads the clipboard (tkinter)
 │   ├── keyboard.py        waits for Enter or Y/N and ignores typed or pasted text
-│   ├── writer.py          validates names, creates folder and file, opens VS Code
+│   ├── writer.py          validates names, creates and removes folder and file, opens VS Code
+│   ├── history_file.py    reads and writes history.json, hashes a file
 │   ├── scanner.py         goes through exercises/ and reads the DONE of each file
 │   └── readme_file.py     reads and writes the README keeping CRLF and encoding
 └── tests/               automated tests and sample texts (samples/)
@@ -147,5 +176,6 @@ python -m unittest discover -s tests -t .
 - No scraping of LeetCode. The text always comes from the clipboard, copied by you.
 - If the exercise file already exists, the tool stops with an error and does not overwrite anything.
 - The sync never edits the exercise files, only the README.
+- The undo only goes back one step and does not revert README checkboxes.
 - The Enter-only input works in Windows terminals. On other systems it falls back to the regular `input()`.
 - Files are created with Windows line endings (CRLF), the same as the ones already in the repository.
